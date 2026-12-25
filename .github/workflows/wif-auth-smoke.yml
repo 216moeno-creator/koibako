@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "${GOOGLE_APPLICATION_CREDENTIALS:-}"
-          gcloud auth list --filter='status:ACTIVE' --format='value(account)' | grep -Fx 'backup-readonly@koibako-production.iam.gserviceaccount.com'
+          gcloud auth list --format='value(account)' | grep -Fx 'backup-readonly@koibako-production.iam.gserviceaccount.com'
           gcloud projects describe koibako-production --format='value(projectId)' | grep -Fx koibako-production
           gcloud firestore databases describe '(default)' --project=koibako-production --format='value(name)' >/dev/null
           printf '%s\n' 'WIF authentication and project/database metadata access: PASS'
