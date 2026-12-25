@@ -2,6 +2,9 @@ name: WIF auth smoke test
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -9,6 +12,7 @@ permissions:
 
 jobs:
   auth-smoke:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'wif-auth-backup-prep' && github.event.pull_request.base.ref == 'main') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -33,6 +37,16 @@ jobs:
           gcloud projects describe koibako-production --format='value(projectId)' | grep -Fx koibako-production
           gcloud firestore databases describe '(default)' --project=koibako-production --format='value(name)' >/dev/null
           printf '%s\n' 'WIF authentication and project/database metadata access: PASS'
+
+      - name: Confirm same-repository PR boundary
+        if: ${{ github.event_name == 'pull_request' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${{ github.event.pull_request.head.repo.full_name }}" = "${{ github.repository }}"
+          test "${{ github.event.pull_request.head.ref }}" = 'wif-auth-backup-prep'
+          test "${{ github.event.pull_request.base.ref }}" = 'main'
+          printf '%s\n' 'Same-repository controlled PR boundary: PASS'
 
       - name: Do not print credentials
         if: always()
