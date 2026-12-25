@@ -1,0 +1,28 @@
+name: Production backup via WIF (disabled on public repository)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_read_only:
+        description: '本番Projectを読み取りのみで実行することを確認'
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+# Public repositoryでは暗号化Artifactも閲覧範囲を制御できないため、常に停止する。
+# Privateな保管先を別途承認するまで、Auth/Firestoreの取得処理は存在しない。
+jobs:
+  blocked-public-backup:
+    if: ${{ github.event.repository.visibility == 'public' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Refuse backup on public repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'BLOCK: backup is disabled while this repository is public.' >&2
+          echo 'No Google authentication, Auth export, Firestore read, artifact upload, or data output was performed.' >&2
+          exit 1
