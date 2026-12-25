@@ -35,7 +35,7 @@ jobs:
           test -n "${GOOGLE_APPLICATION_CREDENTIALS:-}"
           gcloud auth print-access-token >/dev/null
           gcloud projects describe koibako-production --format='value(projectId)' | grep -Fx koibako-production
-          gcloud firestore databases describe '(default)' --project=koibako-production --format='value(name)' >/dev/null
+          gcloud firestore databases describe --database='(default)' --project=koibako-production --format='value(name)' >/dev/null
           printf '%s\n' 'WIF authentication and project/database metadata access: PASS'
 
       - name: Confirm same-repository PR boundary
